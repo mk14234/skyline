@@ -26,6 +26,19 @@ const DB_FILE = path.join(DATA_DIR, 'skyline-db.json');
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
 const VERSION = '2.2.0-cloud';
+/* ===== 在线更新机制 ===== */
+const BUILD_ID = '2026-12-08.1';
+const BUILD_AT = '2026-12-08T11:20:00Z';
+const PATCH_NOTES = [
+  '2.2.0 云端版',
+  '新增 /api/version 在线版本检测',
+  '客户端新增自动更新提示',
+  '账号有效期修正为 365 天',
+];
+const HOT_CONFIG = {
+  enabled: true,
+  pollSec: 45,
+};
 const HOUR = 3600 * 1000;
 const ACCOUNT_TTL_MS = Math.max(60 * 1000, Number(process.env.ACCOUNT_TTL_MS || 12 * HOUR));
 const GUEST_TTL_MS = Math.max(60 * 1000, Number(process.env.GUEST_TTL_MS || ACCOUNT_TTL_MS));
@@ -2001,6 +2014,17 @@ const server = http.createServer(async (req, res) => {
         chatOpen: cfg().chatOpen,
         announcement: cfg().announcement,
         announcementAt: cfg().announcementAt,
+      });
+    }
+    if (pathname === '/api/version') {
+      return ok(res, {
+        ok: true,
+        version: VERSION,
+        buildId: BUILD_ID,
+        updatedAt: BUILD_AT,
+        notes: PATCH_NOTES,
+        hot: HOT_CONFIG,
+        serverTime: now(),
       });
     }
     if (pathname === '/api/events' && req.method === 'GET') return handleEvents(req, res, url);
