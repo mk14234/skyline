@@ -15718,5 +15718,54 @@ if (/[?&]audiotest=1/.test(location.search)) {
   }, 1200);
 }
 </script>
+<script>
+(function(){
+  var BUILD_ID = "2026-12-08.1";
+  function base(){
+    try{
+      var q = new URLSearchParams(location.search);
+      return q.get("api") || q.get("apiBase") || localStorage.getItem("skyline_api_base_v2") || window.SKY_API_BASE || location.origin;
+    }catch(e){ return location.origin; }
+  }
+  function el(){
+    var d = document.getElementById("__sky_upd");
+    if(!d){
+      d = document.createElement("div");
+      d.id = "__sky_upd";
+      document.body.appendChild(d);
+    }
+    return d;
+  }
+  function show(txt, color, onClick){
+    var d = el();
+    d.textContent = txt;
+    d.style.cssText = "position:fixed;left:8px;right:8px;bottom:10px;z-index:2147483000;padding:10px 12px;border-radius:10px;background:" + color + ";color:#fff;font:14px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:" + (onClick ? "pointer" : "default");
+    d.onclick = onClick || null;
+  }
+  function hide(delay){
+    setTimeout(function(){
+      var d = document.getElementById("__sky_upd");
+      if(d) d.style.display = "none";
+    }, delay || 2200);
+  }
+  function check(){
+    var u = base().replace(/\/$/, "") + "/api/version";
+    fetch(u, { cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j || !j.buildId) return;
+        if(j.buildId !== BUILD_ID){
+          show("发现新版本 " + j.buildId + "，点击立即更新", "#0a84ff", function(){ location.reload(true); });
+        }else{
+          show("已是最新版本 " + j.buildId, "#1f7a3f", null);
+          hide(2200);
+        }
+      })
+      .catch(function(){});
+  }
+  setTimeout(check, 4000);
+  setInterval(check, 45000);
+})();
+</script>
 </body>
 </html>
