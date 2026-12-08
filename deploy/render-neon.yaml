@@ -1,0 +1,29 @@
+# 方案 A-推荐：Render 免费 Web + Neon 免费 PostgreSQL（均无需信用卡）
+# Render 自带的免费 PG 会在 30 天后被删除，所以数据库用 Neon（不过期）
+# 用法：GitHub 推代码 → Render New → Blueprint → 选仓库 → 填 DATABASE_URL
+services:
+  - type: web
+    name: skyline
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: REQUIRE_CLOUD
+        value: "1"
+      - key: PGSSL
+        value: require
+      - key: NODE_VERSION
+        value: "22"
+      # 粘贴 Neon 的 Postgres 连接串（带 ?sslmode=require）
+      - key: DATABASE_URL
+        sync: false
+      # 开发管理员名字，逗号分隔
+      - key: DEV_ADMIN_NAMES
+        sync: false
+      # 用 node tools/dev-mfa-secret.js 你的名字 生成
+      - key: DEV_TOTP_SECRET
+        sync: false
