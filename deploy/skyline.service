@@ -1,0 +1,44 @@
+# /etc/systemd/system/skyline.service
+# 部署步骤：
+#   sudo useradd --system --home /opt/skyline --shell /usr/sbin/nologin skyline
+#   sudo cp -r 天穹联机飞行模拟-交付包/* /opt/skyline/
+#   sudo mkdir -p /opt/skyline/data && sudo chown -R skyline:skyline /opt/skyline
+#   # 生成 TOTP 密钥并把 Base32 写入受保护文件：
+#   node tools/dev-mfa-secret.js Admin
+#   sudo install -m 600 -o skyline -g skyline /dev/null /etc/skyline-totp
+#   # 把上面输出的 TOTP Secret 写入 /etc/skyline-totp
+#   sudo tee /etc/skyline.env >/dev/null <<'EOF'
+#   DEV_ADMIN_NAMES=Admin
+#   DEV_TOTP_SECRET_FILE=/etc/skyline-totp
+#   DEV_WEBAUTHN_RP_ID=skyline.example.com
+#   DEV_WEBAUTHN_ORIGIN=https://skyline.example.com
+#   EOF
+#   sudo chmod 600 /etc/skyline.env
+#   sudo systemctl daemon-reload && sudo systemctl enable --now skyline
+
+[Unit]
+Description=Skyline backend (天穹联机飞行模拟)
+After=network.target
+
+[Service]
+Type=simple
+User=skyline
+Group=skyline
+WorkingDirectory=/opt/skyline
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+EnvironmentFile=/etc/skyline.env
+ExecStart=/usr/bin/node /opt/skyline/server.js
+Restart=on-failure
+RestartSec=3
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/skyline/data
+ReadOnlyPaths=/etc/skyline-totp
+
+[Install]
+WantedBy=multi-user.target
