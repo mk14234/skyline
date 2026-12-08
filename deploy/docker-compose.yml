@@ -1,0 +1,36 @@
+# 在交付包根目录执行：
+#   export DEV_ADMIN_NAMES=Admin
+#   export DEV_TOTP_SECRET="$(node tools/dev-mfa-secret.js Admin | awk '/TOTP Secret/ {print $NF}')"
+#   export DEV_WEBAUTHN_RP_ID=skyline.example.com
+#   export DEV_WEBAUTHN_ORIGIN=https://skyline.example.com
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# 不要把 TOTP Secret 写进 git；生产建议用 env_file / secret 管理。
+services:
+  skyline:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: skyline-backend:2.0.0
+    container_name: skyline
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"   # 交给本机 Nginx/Caddy 反代；需要直接暴露时改成 8787:8787
+    environment:
+      DEV_ADMIN_NAMES: ${DEV_ADMIN_NAMES:?请先设置开发管理员账号名}
+      DEV_ADMIN_UIDS: ${DEV_ADMIN_UIDS:-}
+      DEV_TOTP_SECRET: ${DEV_TOTP_SECRET:?请先设置 TOTP 密钥}
+      DEV_WEBAUTHN_RP_ID: ${DEV_WEBAUTHN_RP_ID:-}
+      DEV_WEBAUTHN_ORIGIN: ${DEV_WEBAUTHN_ORIGIN:-}
+      ACCOUNT_TTL_MS: "43200000"
+      MAX_MESSAGES: "5000"
+    volumes:
+      - skyline-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  skyline-data:
