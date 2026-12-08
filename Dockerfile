@@ -6,7 +6,9 @@ RUN npm install --omit=dev --no-audit --no-fund \
 ENV NODE_ENV=production \
     PORT=3000 \
     HOST=0.0.0.0 \
-    DATA_DIR=/app/data
+    DATA_DIR=/app/data \
+    ACCOUNT_TTL_MS=31536000000 \
+    GUEST_TTL_MS=31536000000
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
