@@ -82,8 +82,8 @@ function clampNum(v, min, max, fallback) {
 
 function normalizeConfig(raw) {
   const c = Object.assign({}, DEFAULT_CONFIG, raw || {});
-  c.accountTtlHours = clampNum(c.accountTtlHours, 0.02, 168, DEFAULT_CONFIG.accountTtlHours);
-  c.guestTtlHours = clampNum(c.guestTtlHours, 0.02, 168, DEFAULT_CONFIG.guestTtlHours);
+  c.accountTtlHours = clampNum(c.accountTtlHours, 0.02, 8760, DEFAULT_CONFIG.accountTtlHours);
+  c.guestTtlHours = clampNum(c.guestTtlHours, 0.02, 8760, DEFAULT_CONFIG.guestTtlHours);
   c.maxMessages = Math.round(clampNum(c.maxMessages, 200, 20000, DEFAULT_CONFIG.maxMessages));
   c.maxAccounts = Math.round(clampNum(c.maxAccounts, 0, 10000, DEFAULT_CONFIG.maxAccounts));
   c.maxFriendsPerUser = Math.round(clampNum(c.maxFriendsPerUser, 0, 200, DEFAULT_CONFIG.maxFriendsPerUser));
