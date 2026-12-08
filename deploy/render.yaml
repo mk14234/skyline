@@ -1,0 +1,34 @@
+# Render 一键部署：后端 + PostgreSQL（免费层）
+# 用法：把本目录推到 GitHub，Render → New → Blueprint → 选仓库
+databases:
+  - name: skyline-db
+    databaseName: skyline
+    user: skyline
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: skyline
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: REQUIRE_CLOUD
+        value: "1"
+      - key: PGSSL
+        value: require
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: skyline-db
+          property: connectionString
+      - key: DEV_ADMIN_NAMES
+        sync: false
+      - key: DEV_TOTP_SECRET
+        sync: false
